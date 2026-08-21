@@ -1,0 +1,77 @@
+The compositor config is dwm's spiritual successor: the binds mirror the old
+dwm `config.h`, and the retired dwm/st behavior lives on through
+`hypr-layout`, `hypr-gaps` and `barsig` (see [[Scripts]]).
+
+## Config layout (Lua since 2026-08-21)
+
+Migrated ahead of Hyprland 0.57, which drops hyprlang support entirely.
+
+- `hyprland.lua` — everything shared between machines.
+- `machine.lua##class.*` — monitors, GPU env, input quirks, plugins; deployed
+  as the `machine.lua` symlink by yadm alt (see [[Machines and Classes]]).
+- `MOD` is a **global** defined above `require("machine")`, because require
+  shares globals but not locals; a `local` in hyprland.lua would be nil inside
+  machine.lua and its binds would silently never fire. Same ordering rule the
+  hyprlang config had for `$mod` above `source =`.
+- Binds are written one `hl.bind(...)` per line, no loops, because the
+  keybindings doc generator and its CI diff are line-based.
+- The old `hyprland.conf` + `machine.conf##*` stay tracked as the rollback:
+  on 0.56.x, deleting `hyprland.lua` falls back to them. Remove them in a
+  follow-up commit once 0.57 is deployed and verified on both machines.
+- The format is chosen at **compositor startup** — `hyprctl reload` cannot
+  hot-switch between hyprlang and Lua.
+
+## hyprctl changed under the Lua manager
+
+Once the config is a Lua root, hyprctl itself behaves differently. Every
+script in this repo was re-ported for this on 2026-08-21:
+
+- `hyprctl dispatch X` evaluates X **as Lua** (`hl.dsp.exec_cmd("kitty")`);
+  the classic form errors.
+- `hyprctl keyword` is gone — runtime overrides go through
+  `hyprctl eval 'hl.config({ ... })'`.
+- `hyprctl -j getoption` renamed the css-gaps field `.custom` → `.css`.
+- `hyprctl eval` works (it refuses on a hyprlang root) but prints only
+  ok/error, never return values.
+- Plugin Lua functions (`hl.plugin.hyprexpo.expo("toggle")`) **act
+  immediately** when called; they are not dispatcher constructors, so never
+  wrap them in `hl.dispatch()`.
+
+The lesson that paid for this list: on the first post-migration login,
+hypr-session restore's classic dispatches all failed silently and the 60 s
+daemon then overwrote the good session snapshot with the empty one.
+
+## Session restore
+
+`.scripts/hypr-session` (vendored from hypr-session-restore, MIT) snapshots
+mapped windows and relaunches them from `/proc/<pid>/cmdline` on login.
+`sysact` saves right before leave/reboot/shutdown; `exec-once` restores on
+login and a daemon re-saves every 60 s so a power-button shutdown is at most
+a minute stale. State: `~/.local/state/hypr-session/session.json`. Kill
+switch: `touch ~/.local/state/hypr-session/disabled`. Its `dispatch()` logs
+failures to stderr instead of swallowing them, for the reason above. One
+caveat: processes spawned via `hl.exec_cmd` have detached stdio, so those
+logs don't reach `session.log`.
+
+## Keybindings doc pipeline
+
+`.scripts/hypr-keybindings-doc` parses the `hl.bind(` lines of
+`hyprland.lua` plus every `machine.lua##class.*` alternate (never the
+deployed symlink, so output is machine-independent) into
+`.local/share/KEYBINDINGS.md`, and with `--pdf` a typst-rendered PDF that
+`$mod+F1` opens. Standalone `-- Section` comments become headings; a trailing
+`-- desc` becomes the row's description. Freshness is enforced twice: the
+yadm `pre_commit` hook regenerates and refuses to commit stale, and the
+keybindings CI re-checks on push. The doc lives in `.local/share`, not
+`.config/hypr`, so regenerating it can't retrigger its own CI.
+
+## hyprexpo (desktop only)
+
+The plugin is the sandwichfarm fork, installed by the system layer;
+**re-emerge it after every Hyprland bump**. It registers `gaps_in/gaps_out`,
+not upstream's `gap_size` — hyprlang silently ignored the stale key for
+months, the Lua manager rejects it. The bind guards at press time
+(`if hl.plugin.hyprexpo then ...`) so the missing plugin on the laptop is a
+dead key, not an error, and the plugin config block is guarded the same way
+because plugin config keys only exist after the .so loads (the config is
+re-evaluated on plugin load).

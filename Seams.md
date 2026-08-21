@@ -1,0 +1,37 @@
+This repo is public, so nothing in it may say anything about who I work for
+or what I work on: no employer names, no account names, no project names, no
+directory bookmarks pointing at work trees. The way that rule stays livable
+is the **seam pattern**: tracked files source or read untracked ones, and the
+untracked ones hold everything machine-local or identity-shaped. `.gitignore`
+keeps even its own patterns generic for the same reason.
+
+## The seams
+
+| untracked file | read by | seeded by |
+|---|---|---|
+| `~/.config/shell/profile.local` (chmod 600) | `shell/profile` at login | `post_pull` hook, from `profile.local.template` |
+| `~/.config/shell/bm-dirs`, `bm-files`, `bm-progs` | `shortcuts`, `wmenuapps`, lf, nvim | `post_pull` + `bootstrap`, from the tracked `bm-*.example` |
+| `~/.config/gh/dirmap` | the `.scripts/gh` wrapper | by hand |
+| `~/.gitconfig-*` | `.gitconfig` include chain | by hand |
+| `~/.zshrc.local` | `.zshrc`, interactive shells only | by hand |
+
+Rules of thumb:
+
+- **Secret env vars go in `profile.local`**, not `.zshrc.local` — the login
+  profile is sourced before the compositor starts, so the whole graphical
+  session inherits them; `.zshrc.local` is interactive-shells-only and too
+  late for compositor-launched apps.
+- **Bookmark defaults change in the `.example` files**, never in the live
+  ones — the live files are per-machine and free to drift.
+- **The gh wrapper** maps directory prefixes to GitHub accounts through
+  dirmap (tab-separated, first match wins) so `gh auth switch` is never
+  needed. It only routes gh CLI commands; git's own credential calls are
+  pinned per-directory inside the untracked gitconfig include chain.
+- Version managers and their toolchains (mise, rustup) are also deliberately
+  untracked: a toolchain pin belongs to one machine and one project.
+
+## New machine, by hand
+
+After [[Bootstrap and Sync]] has seeded what it can, recreate manually:
+`gh/dirmap`, the `.gitconfig-*` include chain, real values in
+`profile.local`, and personal entries in the `bm-*` files.
