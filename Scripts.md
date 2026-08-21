@@ -39,7 +39,12 @@ snapshotting the session first).
 dwmblocks-style modules for waybar: battery, clock, cpu, cpubars, memory,
 nettraf, volume, moonphase, mailbox, forecast (from the cached wttr report),
 fcitx5 (input-method flag) and playbacks (mpc/playerctl), the last two with
-`-watcher` companions that poke `barsig` on events instead of polling.
+`-watcher` companions that poke `barsig` on events instead of polling. Price
+tickers: `sb-crypto` (CoinGecko, batched) and `sb-stocks` (Yahoo spark),
+click-to-expand with move notifications; which symbols sit on the bar is a
+per-machine knob in the `statusbar.local` seam (see [[Seams]]). Their token
+logos come from a purpose-built glyph font maintained by `build-logo-font`
+(also feeds the wmenuunicode picker rows).
 
 ## Media and documents
 

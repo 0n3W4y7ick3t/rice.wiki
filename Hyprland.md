@@ -65,13 +65,22 @@ yadm `pre_commit` hook regenerates and refuses to commit stale, and the
 keybindings CI re-checks on push. The doc lives in `.local/share`, not
 `.config/hypr`, so regenerating it can't retrigger its own CI.
 
-## hyprexpo (desktop only)
+## hyprexpo (both machines since 2026-08-21)
 
-The plugin is the sandwichfarm fork, installed by the system layer;
-**re-emerge it after every Hyprland bump**. It registers `gaps_in/gaps_out`,
-not upstream's `gap_size` — hyprlang silently ignored the stale key for
-months, the Lua manager rejects it. The bind guards at press time
-(`if hl.plugin.hyprexpo then ...`) so the missing plugin on the laptop is a
-dead key, not an error, and the plugin config block is guarded the same way
-because plugin config keys only exist after the .so loads (the config is
-re-evaluated on plugin load).
+The plugin is the sandwichfarm fork on both machines; only the delivery
+differs. The guarded bind (`MOD+SHIFT+0`) and the plugin settings live in
+the shared `hyprland.lua`; `machine.lua` carries just the loading:
+
+- **desktop**: portage package, loaded via `hl.plugin.load` with the
+  `/usr/lib/hyprland-plugins` path. **Re-emerge after every Hyprland bump.**
+- **x13**: built from source by hyprpm against Arch's hyprland headers
+  (cmake/meson are in deployLinux's package list for exactly this); loaded
+  by a `hyprpm reload -n` autostart. **`hyprpm update` after every Hyprland
+  upgrade.**
+
+Fork specifics: it registers `gaps_in/gaps_out`, not upstream's `gap_size` —
+hyprlang silently ignored the stale key for months, the Lua manager rejects
+it. The bind guards at press time (`if hl.plugin.hyprexpo then ...`) so a
+missing plugin is a dead key, not an error, and the plugin config block is
+guarded the same way because plugin config keys only exist after the .so
+loads (the config is re-evaluated on plugin load).

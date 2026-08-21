@@ -11,6 +11,7 @@ keeps even its own patterns generic for the same reason.
 |---|---|---|
 | `~/.config/shell/profile.local` (chmod 600) | `shell/profile` at login | `post_pull` hook, from `profile.local.template` |
 | `~/.config/shell/bm-dirs`, `bm-files`, `bm-progs` | `shortcuts`, `wmenuapps`, lf, nvim | `post_pull` + `bootstrap`, from the tracked `bm-*.example` |
+| `~/.config/shell/statusbar.local` | the `sb-*` statusbar scripts (per-machine knobs: bar tickers, compact clock) | `post_pull` + `bootstrap`, from `statusbar.local.example` — which is itself a class alternate, so the x13 seed starts compact |
 | `~/.config/gh/dirmap` | the `.scripts/gh` wrapper | by hand |
 | `~/.gitconfig-*` | `.gitconfig` include chain | by hand |
 | `~/.zshrc.local` | `.zshrc`, interactive shells only | by hand |

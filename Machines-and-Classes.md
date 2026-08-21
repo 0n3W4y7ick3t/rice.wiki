@@ -10,6 +10,8 @@ purpose, as a standing reminder that the two are unrelated.
 |---|---|
 | `.config/hypr/machine.lua` | `##class.desktop`, `##class.x13`, `##default` |
 | `.config/hypr/machine.conf` | same three (hyprlang rollback, see [[Hyprland]]) |
+| `.config/waybar/config.jsonc` | `##class.x13`, `##default` |
+| `.config/shell/statusbar.local.example` | `##class.x13`, `##default` — the *seed* for an untracked seam is itself per-class (see [[Seams]]) |
 | `.zshrc` | `##class.server` |
 | `.config/nvim/init.vim` | `##class.server` |
 | `.config/nvim/colors/jellybeans.vim` | `##class.server` |
