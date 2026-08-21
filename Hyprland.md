@@ -84,3 +84,27 @@ it. The bind guards at press time (`if hl.plugin.hyprexpo then ...`) so a
 missing plugin is a dead key, not an error, and the plugin config block is
 guarded the same way because plugin config keys only exist after the .so
 loads (the config is re-evaluated on plugin load).
+
+## Upgrading Hyprland
+
+Routine patch bump, either machine:
+
+1. Rebuild the plugin — it's ABI-locked to the exact Hyprland build.
+   Desktop: re-emerge the hyprexpo package. Laptop: `hyprpm update`.
+   Forgetting is graceful: the load fails with a notification and
+   `MOD+SHIFT+0` is a dead key until the rebuild, nothing else breaks.
+2. Restart Hyprland (sysact leave → login; hypr-session restores windows).
+3. `hyprctl configerrors` after the first login.
+
+Minor version jump (0.5x), extras on top:
+
+- Skim the release notes first — every 0.5x minor has broken something
+  (window rules 0.53, colors 0.55, the config format itself in 0.57).
+- Check the hyprexpo fork has a pin for the new Hyprland before upgrading;
+  if it lags, the overview is a dead key until it catches up.
+- The lua manager once changed `hyprctl` semantics underneath the scripts
+  (see above), so press a few binds and run `hypr-gaps toggle` once after
+  the first login.
+- 0.57 specifically: the config side is already done (this page is the
+  migration); once 0.57 is verified on both machines, delete the
+  `hyprland.conf` + `machine.conf##*` rollback files in a follow-up commit.
