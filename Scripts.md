@@ -11,6 +11,19 @@ voidrice, ported to Wayland.
 - `hypr-keybindings-doc`, `keybindings-pdf` — generate the keybindings doc/PDF; see [[Hyprland]].
 - `barsig` — poke a waybar custom module by the old dwmblocks signal number; never fails when waybar is absent.
 
+## Day/night theme
+
+`gammastep-start` runs gammastep in `-m dummy` as a pure solar clock: on this
+NVIDIA box the gamma path can't tint (the `wlr-gamma-control` protocol reports
+zero outputs), so gammastep only tells day from night. Its period hook flips
+the GTK/portal light-dark scheme and drives `hyprsunset` over CTM — the path
+that does work here — for the actual screen warmth at night (4000K). The
+launcher asserts the current period at login and every 15 min (`--apply`
+re-runs that logic standalone, and `post_pull` calls it after a pull),
+waiting briefly for hyprsunset's socket so a night login is dark *and* warm at
+once. Output goes to `~/.cache/gammastep.log`, rotated per login; neither
+daemon is respawned, because a dead tint never breaks the theme.
+
 ## Menus (wmenu*)
 
 The `wmenu` script shadows the real binary: it applies the Tokyo Night
