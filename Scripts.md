@@ -74,5 +74,6 @@ hooks).
 [[Seams]]), `snippets-type`, `getkeys`, `otp`, `passdrill` (daily passphrase
 rehearsal nudge), `chrome-proxy`, `gh` (account router, see [[Seams]]),
 `git-redate`, `blog-post`, `rssadd`, `forecast`, `ifinstalled`, `pyenv`,
-`samedir`, `timer`, `blurlock` (pause all media, then lock), `clean`,
-`firefox-clean`, `ext`, `fastcomp`, `archlogo`, `unix`.
+`samedir`, `timer`, `blurlock` (pause all media, then lock), `steam` (shim
+for the flatpak so wmenuapps sees it), `clean`, `firefox-clean`, `ext`,
+`fastcomp`, `archlogo`, `unix`.
