@@ -28,8 +28,10 @@ Rules of thumb:
   dirmap (tab-separated, first match wins) so `gh auth switch` is never
   needed. It only routes gh CLI commands; git's own credential calls are
   pinned per-directory inside the untracked gitconfig include chain.
-- Version managers and their toolchains (mise, rustup) are also deliberately
-  untracked: a toolchain pin belongs to one machine and one project.
+- The version managers themselves (mise, rustup) and what they install are
+  untracked, but `.config/mise/config.toml` is tracked: it is the fleet-wide
+  tool set, toolchains plus the interactive dev CLIs. A per-project pin
+  belongs in that repo's own `mise.toml`, never here.
 
 ## New machine, by hand
 
