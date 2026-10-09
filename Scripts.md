@@ -17,7 +17,11 @@ voidrice, ported to Wayland.
 NVIDIA box the gamma path can't tint (the `wlr-gamma-control` protocol reports
 zero outputs), so gammastep only tells day from night. Its period hook flips
 the GTK/portal light-dark scheme and drives `hyprsunset` over CTM — the path
-that does work here — for the actual screen warmth at night (4000K). The
+that does work here — for the actual screen warmth at night (4000K). The hook
+restarts `xdg-desktop-portal-gtk` so the GTK3 file chooser picks up the new
+theme, and wakes it again before touching the gsettings key: that daemon is
+D-Bus activated on demand, and Chrome and Slack only hear the flip through the
+`SettingChanged` it emits, so a dead backend means a flip nobody sees. The
 launcher asserts the current period at login and every 15 min (`--apply`
 re-runs that logic standalone, and `post_pull` calls it after a pull),
 waiting briefly for hyprsunset's socket so a night login is dark *and* warm at
